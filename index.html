@@ -65,12 +65,12 @@ h1{margin:0;padding-top:.18em;display:flex;align-items:center;font:530 clamp(48p
 .cell:nth-child(3n){padding-right:3px}
 .cell:nth-child(3n+2){border-inline:1px solid var(--rule)}
 .cell:nth-child(n+4){border-top:1px solid var(--rule)}
-.cell:nth-child(5){background:var(--tint)}
+.cell.annual{background:var(--tint)}
 .heading{justify-content:space-between;margin-bottom:5px;gap:5px;min-height:30px}
 h2{display:flex;align-items:center;gap:11px;font:580 clamp(20px,1.85vw,26px)/1.04 News,Georgia,serif;letter-spacing:-.035em;margin:0}
 h2 span{padding-top:.17em}
 h2 svg{color:var(--accent);width:1.16em;height:1.16em;stroke-width:1.9}
-.cell:nth-child(6) h2{font-size:clamp(17px,1.425vw,19.5px)}
+.cell.long h2{font-size:clamp(17px,1.425vw,19.5px)}
 .add{color:#89867f;width:28px;height:28px;flex-shrink:0;position:relative}
 .add:before,.cut:before{content:'';position:absolute;inset:-5px}
 .add:hover,.cut:hover{color:var(--accent)}
@@ -134,8 +134,8 @@ nav{min-height:66px}.brand{font-size:23px;gap:6px}.brand svg{width:25px;height:2
 .words{grid-column:1/-1;letter-spacing:.13em}.words svg{width:17px;height:17px}
 .key span{font-size:14px}.key input{font-size:18px;padding-inline:0}.key input::placeholder{font-size:12px}
 .grid{display:block}.grid .cell:nth-child(n){padding:18px 2px 21px;border:0;border-bottom:1px solid var(--rule)}
-.grid .cell:last-child{border:0;padding-bottom:3px}.grid .cell:nth-child(5){padding-inline:12px}
-h2{font-size:23px;gap:11px}.cell:nth-child(6) h2{font-size:20px}
+.grid .cell:last-child{border:0;padding-bottom:3px}.grid .cell.annual{padding-inline:12px}
+h2{font-size:23px;gap:11px}.cell.long h2{font-size:20px}
 .heading{min-height:30px}.add{width:30px}.add svg{width:20px;height:20px}
 textarea{font-size:16px}footer span{font-size:12px}footer{align-items:flex-start}footer button{white-space:nowrap;padding:0}
 }
@@ -151,6 +151,33 @@ nav{min-height:66px}
 .wordbar{padding-block:12px}
 }
 @media(prefers-reduced-motion:reduce){button{transition:none}}
+
+.edition{margin-left:14px;position:relative;display:flex;align-items:center;gap:6px;border:1px solid #c7c4bb;border-radius:8px;height:34px;padding:0 10px;background:#fffef946;font-size:13px;font-weight:650}
+.edition:hover{background:#fffef98c}
+.edition:focus-within{outline:2px solid var(--accent);outline-offset:2px}
+.edition select{appearance:none;position:absolute;inset:0;opacity:0;width:100%;height:100%;cursor:pointer;font:16px DM,sans-serif}
+.edition svg{width:15px}
+.editionName{color:var(--soft);font-weight:450}
+.grid[data-version="2"] h2{font-size:clamp(19px,1.74vw,24px);text-wrap:balance;min-width:0;overflow-wrap:anywhere}
+.grid[data-version="2"] h2 svg{width:1.18em;height:1.18em}
+
+@media(min-width:721px){
+  .grid[data-version="2"] .heading{min-height:32px}
+  .grid[data-version="2"] .cell:nth-child(3) h2{font-size:clamp(18px,1.62vw,22px)}
+  .grid[data-version="2"] .cell:nth-child(2) h2, .grid[data-version="2"] .cell:nth-child(6) h2{font-size:clamp(18px,1.56vw,21.5px)}
+}
+@media(max-width:720px){
+  .edition{margin-left:9px;gap:2px;padding:0 6px;height:32px}
+  .editionName{display:none}
+  .grid[data-version="2"] h2{font-size:clamp(19px,5.25vw,23px);gap:8px}
+  .grid[data-version="2"] .cell.annual{padding:18px 12px 21px}
+}
+@media(max-width:370px){
+  .brand svg{display:none}
+  .edition{margin-left:6px}
+  .tools{gap:3px}
+  .action{padding:0 7px}
+}
 </style>
 </head>
 <body>
@@ -158,6 +185,13 @@ nav{min-height:66px}
 <nav aria-label="Board tools">
 <div class="name">
 <div class="brand"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M2 6q7-2 14 2 7-4 14-2v20q-7-2-14 2-7-4-14-2ZM16 8v20"/><path d="M21 5v13l3-2.7 3 2.7V4.6Z" fill="var(--accent)" stroke="none"/></svg>Yearly</div>
+<label class="edition" title="Switch board version">
+<select id="edition" aria-label="Board version">
+<option value="2">V2 · Refined</option>
+<option value="1">V1 · Original (Dec 31, 2026)</option>
+</select>
+<span aria-hidden="true">V2</span><span class="editionName" aria-hidden="true">Refined</span><i data-icon="down"></i>
+</label>
 <div class="saved" id="status"><i data-icon="saved"></i><span>Saved locally</span></div>
 </div>
 <div class="tools">
@@ -301,7 +335,7 @@ function landscape(c, accent){
   const encode = s => new TextEncoder().encode(s);
   const decode = bytes => new TextDecoder('utf-8', {fatal: true}).decode(bytes);
   const pngMagic = new Uint8Array([137,80,78,71,13,10,26,10]);
-  const key = encode('ResolutionBoard.v1\0\0\0\0\0');
+  const keyFor = v => encode('ResolutionBoard.v'+v+'\0\0\0\0\0');
   const maxData = 8 * 1024 * 1024;
 
   function crc32(bytes) {
@@ -330,6 +364,7 @@ function landscape(c, accent){
   async function png(canvas, data) {
     // The uncompressed iTXt payload is UTF-8 JSON. Put it just after IHDR.
     const json = serialize(data);
+    const key = keyFor(data.version);
     const chunk = new Uint8Array(12 + key.length + json.length);
     const view = new DataView(chunk.buffer);
     view.setUint32(0, chunk.length - 12);
@@ -371,7 +406,7 @@ function landscape(c, accent){
     object('/Type /Page /Parent 2 0 R /MediaBox [0 0 ' + w + ' ' + h + '] /Resources << /XObject << /Board 7 0 R >> >> /Contents 4 0 R');
     object('',content);
     object('/Type /Filespec /F (board.json) /UF (board.json) /EF << /F 6 0 R /UF 6 0 R >>');
-    object('/Type /EmbeddedFile /Subtype /application#2Fjson /BoardV1 (' + crc32(json) + ')',json);
+    object('/Type /EmbeddedFile /Subtype /application#2Fjson /BoardV'+data.version+' (' + crc32(json) + ')',json);
     object('/Type /XObject /Subtype /Image /Width ' + width + ' /Height ' + height + ' /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /DCTDecode',image);
     const start = position, count = offsets.length + 1;
     push('xref\n0 ' + count + '\n0000000000 65535 f \n');
@@ -385,9 +420,10 @@ function landscape(c, accent){
     const broken = () => { throw new Error('The saved board data is damaged. Try a different export.'); };
     const range = async (start, end) => new Uint8Array(await file.slice(start,end).arrayBuffer());
     const head = await range(0,4096);
-    let json;
+    let json, tag;
     if (matches(head,0,pngMagic)) {
       let pos = 8;
+      const key = keyFor(1);
       // Read only chunk headers and the matching payload, skipping image bytes.
       for (let i=0; i<4096 && pos+12<=file.size; i++) {
         const header = pos+8 <= head.length ? head.subarray(pos,pos+8) : await range(pos,pos+8);
@@ -396,7 +432,8 @@ function landscape(c, accent){
         if (matches(header,4,encode('IEND'))) break;
         if (matches(header,4,encode('iTXt')) && size >= key.length && size <= key.length + maxData) {
           const chunk = await range(pos+4,pos+12+size);
-          if (matches(chunk,4,key)) {
+          tag = [1,2].find(v=>matches(chunk,4,keyFor(v)));
+          if (tag) {
             if (new DataView(chunk.buffer).getUint32(size+4) !== crc32(chunk.subarray(0,-4))) broken();
             json = chunk.subarray(4+key.length,-4);
             break;
@@ -406,16 +443,18 @@ function landscape(c, accent){
       }
     } else if (matches(head,0,encode('%PDF-'))) {
       // Latin-1 keeps string offsets identical to byte offsets in the PDF.
-      const marker = /\/BoardV1 \((\d{1,10})\) \/Length (\d{1,9}) >>\nstream\n/.exec(new TextDecoder('latin1').decode(head));
+      const marker = /\/BoardV([12]) \((\d{1,10})\) \/Length (\d{1,9}) >>\nstream\n/.exec(new TextDecoder('latin1').decode(head));
       if (!marker) missing();
-      const start = marker.index + marker[0].length, size = Number(marker[2]);
+      const start = marker.index + marker[0].length, size = Number(marker[3]);
+      tag = Number(marker[1]);
       if (size > maxData || start+size > file.size) broken();
       json = await range(start,start+size);
-      if (crc32(json) !== Number(marker[1])) broken();
+      if (crc32(json) !== Number(marker[2])) broken();
     }
     if (!json) missing();
     try {
       const board = JSON.parse(decode(json));
+      if (board?.version!==tag) broken();
       if (board && typeof board === 'object' && !Array.isArray(board)) return board;
     } catch {}
     broken();
@@ -435,23 +474,53 @@ const icons={
 }
 const icon=k=>'<svg aria-hidden="true" viewBox="0 0 24 24"><path d="'+icons[k]+'"/></svg>';
 $$('[data-icon]').forEach(e=>e.outerHTML=icon(e.dataset.icon));
-const titles=['Health','Growth','Career','Social','Annual Goal','Breakthrough or New Experiences','Atomic Habits','Social Contributions','Intimacy'];
+const originalTitles=['Health','Growth','Career','Social','Annual Goal','Breakthrough or New Experiences','Atomic Habits','Social Contributions','Intimacy'];
+const templates={
+  1:{name:'Original',titles:originalTitles,marks,annual:4},
+  2:{name:'Refined',titles:[
+    'Contributions to the world','Relationships & Community','Emotional Health & Intimacy',
+    'Learning & Skills','Core Annual Goals','Career & Entrepreneurship',
+    'Financial Freedom','Physical Health & Habits','Adventure & Discovery'
+  ],marks:[marks[7],marks[3],marks[8],marks[1],marks[4],marks[2],
+    'M3.4 11.5Q3 8.7 6 8.5L23 4Q25 3.6 25.5 6L26 10M5.4 9.8H27Q29 9.8 29 12V25Q29 27 26 27H6Q3 27 3 24V11.7Q3 9.8 5.4 9.8ZM29 15H22A3.6 3.6 0 0 0 22 22.2H29M22 18.5H23',
+    marks[0],marks[5]],annual:4}
+};
 const colors=[['Vermilion','#c8492e','#fcf3e3'],['Indigo','#395a9d','#eef2f9'],['Forest','#36705a','#eef3e8'],['Plum','#895578','#f7edf1'],['Graphite','#464440','#f0eee8']];
-const key='yearly.resolutions.v1', year=$('#year'), file=$('#file'),grid=$('.grid'), root=document.documentElement;
-const blank=()=>({version:1,year:'2027',ink:0,words:['','',''],goals:titles.map(()=>[])});
+const key=v=>'yearly.resolutions.v'+v, edition=$('#edition'), year=$('#year'), file=$('#file'),grid=$('.grid'), root=document.documentElement;
+const blank=version=>({version,year:'2027',ink:0,words:['','',''],goals:templates[version].titles.map(()=>[])});
 function validate(b){
   const string=(x,n)=>typeof x==='string'&&x.length<=n;
-  if(b?.version!==1||!/^\d{4}$/.test(b.year)||typeof b.year!=='string'||!Number.isInteger(b.ink)||!colors[b.ink]||
+  if(![1,2].includes(b?.version)||!/^\d{4}$/.test(b.year)||typeof b.year!=='string'||!Number.isInteger(b.ink)||!colors[b.ink]||
     !Array.isArray(b.words)||b.words.length!==3||!b.words.every(w=>string(w,36)&&!/[\n\r]/.test(w))||
     !Array.isArray(b.goals)||b.goals.length!==9||!b.goals.every(g=>Array.isArray(g)&&g.length<=300&&g.every(v=>string(v?.text,5000)&&typeof v.done==='boolean')))
     throw Error('This file has incomplete or unsupported board data.');
-  return {version:1,year:b.year,ink:b.ink,words:b.words,goals:b.goals.map(g=>g.map(({text,done})=>({text,done})))}
+  return {version:b.version,year:b.year,ink:b.ink,words:b.words,goals:b.goals.map(g=>g.map(({text,done})=>({text,done})))}
 }
-let board=blank(),timer;
+const volatileDrafts=new Map();
+const fromURL=()=>location.hash==='#v1'?1:2;
+function readDraft(version){
+  if(volatileDrafts.has(version))return volatileDrafts.get(version);
+  try{
+    const raw=localStorage.getItem(key(version));
+    if(raw){
+      const data=validate(JSON.parse(raw));
+      if(data.version!==version)throw Error();
+      return data
+    }
+  }catch{say('Could not read the V'+version+' draft. Open an exported copy to restore it.')}
+  return blank(version)
+}
+let board,timer;
+function activate(next,updateURL=true){
+  if(updateURL && fromURL()!==next.version)history.pushState(null,'','#v'+next.version);
+  board=next;closeMenus();say('');render();
+}
+edition.onchange=()=>activate(readDraft(Number(edition.value)));
+window.addEventListener('hashchange',()=>{if(board.version!==fromURL())activate(readDraft(fromURL()),false)});
 function say(message,timeout=3600){clearTimeout(timer);$('#toast').textContent=message;timer=setTimeout(()=>$('#toast').textContent='',timeout)}
 function save(){
-  try{localStorage.setItem(key,JSON.stringify(board));$('#status span').textContent='Saved locally'}
-  catch{$('#status span').textContent='Export to save';say('Local storage is unavailable. Export a copy to save your board.')}
+  try{localStorage.setItem(key(board.version),JSON.stringify(board));volatileDrafts.delete(board.version);$('#status span').textContent='Saved locally'}
+  catch{volatileDrafts.set(board.version,board);$('#status span').textContent='Export to save';say('Local storage is unavailable. Export a copy to save your board.')}
 }
 function paper(){
   const tile=document.createElement('canvas'),c=tile.getContext('2d');tile.width=tile.height=220;
@@ -489,8 +558,19 @@ function size(t){
   t.style.height='1px';const line=parseFloat(getComputedStyle(t).lineHeight);
   t.style.height=Math.max(1,Math.round(t.scrollHeight/line))*line+'px';
 }
-function resize(){words.forEach(sizeWord);$$('textarea').forEach(size)}
+function resize(){
+  if(board.version===2){
+    const headings=$$('.heading');
+    headings.forEach(h=>h.style.height='');
+    if(innerWidth>720)for(let i=0;i<headings.length;i+=3){
+      const group=headings.slice(i,i+3);
+      const max=Math.max(...group.map(h=>h.offsetHeight));
+      group.forEach(h=>h.style.height=max+'px')
+    }
+  }
+  words.forEach(sizeWord);$$('textarea').forEach(size)}
 function row(cell,i,item){
+  const {titles}=templates[board.version];
   const box=document.createElement('div');box.className='entry';
   box.innerHTML='<button class="check" title="Mark complete">'+icon('tick')+'</button><textarea rows="1" placeholder="Write a goal…" maxlength="5000" dir="auto"></textarea><button class="cut" title="Remove goal">'+icon('x')+'</button>';
   const [check,t,cut]=box.children;
@@ -529,9 +609,15 @@ function insert(cell,i){
   const item={text:'',done:false};board.goals[i].push(item);return row(cell,i,item)
 }
 function render(){
+  const {titles,marks,annual,name}=templates[board.version];
+  grid.dataset.version=board.version;
+  edition.value=board.version;
+  $('.edition span').textContent='V'+board.version;
+  $('.editionName').textContent=name;
+  $('#status span').textContent=volatileDrafts.has(board.version)?'Export to save':'Saved locally';
   tint();year.value=board.year;words.forEach((w,i)=>w.value=board.words[i]);grid.replaceChildren();
   titles.forEach((name,i)=>{
-    const cell=document.createElement('section');cell.className='cell';
+    const cell=document.createElement('section');cell.className='cell';cell.classList.toggle('annual',i===annual);cell.classList.toggle('long',board.version===1&&i===5);
     cell.innerHTML='<div class="heading"><h2><svg viewBox="0 0 32 32" aria-hidden="true"><path d="'+marks[i]+'"/></svg><span>'+name+'</span></h2><button class="add" title="Add a goal" aria-label="Add a goal to '+name+'">'+icon('plus')+'</button></div>';
     grid.append(cell);board.goals[i].forEach(v=>row(cell,i,v));
     while(board.goals[i].length<3)insert(cell,i);
@@ -569,18 +655,20 @@ function confirmChange(q,detail,action,callback){
   let dialog=$('dialog');$('#question').textContent=q;$('dialog p').textContent=detail;$('#yes').textContent=action;
   dialog.returnValue='';dialog.onclose=()=>{if(dialog.returnValue==='yes')callback()};dialog.showModal()
 }
-function replace(next,msg){
-  const prev=board;board=next;render();save();undoNotice(msg,prev)
+function replace(next,msg,prev=board){
+  activate(next);save();undoNotice(msg,prev)
 }
-$('#reset').onclick=()=>confirmChange('Clear this board?','This removes all keywords and goals from your local draft. Your exported files will stay intact.','Clear board',()=>replace({...blank(),year:board.year,ink:board.ink},'Board cleared'));
+$('#reset').onclick=()=>confirmChange('Clear this board?','This removes all keywords and goals from your local draft. Your exported files will stay intact.','Clear board',()=>replace({...blank(board.version),year:board.year,ink:board.ink},'Board cleared'));
 $('#open').onclick=()=>file.click();
 async function loadBoard(f){
   if(!f)return;
   try{
     const next=validate(await BoardFiles.read(f));
-    const apply=()=>replace(next,'Board opened');
-    if(board.words.some(Boolean)||board.goals.flat().some(v=>v.text))
-      confirmChange('Open the '+next.year+' board?','Opening this file will replace your current draft. Export the current board first if you want to keep both.','Open board',apply);
+    const version=next.version;
+    const target=version===board.version?board:readDraft(version);
+    const apply=()=>replace(next,'V'+version+' board opened',target);
+    if(target.words.some(Boolean)||target.goals.flat().some(v=>v.text))
+      confirmChange('Open '+next.year+' in V'+version+'?','This will replace the V'+version+' draft only. Export that draft first if you want to keep both copies.','Open board',apply);
     else apply()
   }catch(e){say(e.message,6000)}
 }
@@ -593,17 +681,17 @@ for(const kind of ['png','pdf'])$('#'+kind).onclick=async()=>{
   try{
     const snapshot=structuredClone(board);await document.fonts.ready;
     const blob=await BoardFiles[kind](drawBoard(snapshot),snapshot);
-    let a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='Resolutions-'+snapshot.year+'.'+kind;
+    let a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='Resolutions-'+snapshot.year+'-V'+snapshot.version+'.'+kind;
     document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),60000);
     say(kind.toUpperCase()+' ready. Use Open board to edit this file again.')
   }catch(e){say(e.message||'Could not create the file. Please try again.',6000)}
   finally{$('#export').disabled=false}
 }
-try{const s=localStorage.getItem(key);if(s)board=validate(JSON.parse(s))}catch{say('Could not load your draft. Open an exported board to restore it.')}
-render();document.fonts.ready.then(resize);window.addEventListener('resize',resize);
+activate(readDraft(fromURL()),false);document.fonts.ready.then(resize);window.addEventListener('resize',resize);
 
 // Typeset the saved page independently of the viewport so phone and desktop exports match.
 function drawBoard(b){
+  const {titles,marks,annual}=templates[b.version];
   let out=document.createElement('canvas'), c=out.getContext('2d');
   const W=1280,pad=49,cw=394,row=36,ink='#262523',rule='#aaa79d',fine='#d7d2c6';
   const [,accent,tint]=colors[b.ink],body='400 16px DM, sans-serif';
@@ -656,14 +744,14 @@ function drawBoard(b){
   });
   let y=234;
   for(let k=0;k<3;k++){
-    if(k===1){c.fillStyle=tint;c.fillRect(pad+cw,y,cw,heights[k])}
+    if(k===Math.floor(annual/3)){c.fillStyle=tint;c.fillRect(pad+cw*(annual%3),y,cw,heights[k])}
     line(pad,y,W-pad,y,k===0?ink:rule,k===0?1.2:1);
     for(let j=0;j<3;j++){
-      let idx=k*3+j,x=pad+j*cw,left=x+(j===0?3:26),right=x+cw-(j===2?3:26);
+      let idx=k*3+j,x=pad+j*cw,left=x+(j===0?3:26),right=x+cw-(j===2&&idx!==annual?3:26);
       if(j)line(x,y,x,y+heights[k]);
       c.save();c.translate(left,y+20);c.scale(.94,.94);c.lineWidth=1.9;c.strokeStyle=accent;c.stroke(new Path2D(marks[idx]));c.restore();
       c.letterSpacing='-.6px';
-      label(titles[idx],left+42,y+45,'580 '+(idx===5?22:26)+'px News,serif',ink,right-left-42);c.letterSpacing='0px';
+      label(titles[idx],left+42,y+45,'580 '+(b.version===2?(titles[idx].length>23?23.5:25):(idx===5?22:26))+'px News,serif',ink,right-left-42);c.letterSpacing='0px';
       let top=y+56;
       for(let ly=top+row;ly<=y+heights[k]-27;ly+=row)line(left,ly,right,ly,fine,.9);
       for(let {text,done,lines} of groups[idx]){

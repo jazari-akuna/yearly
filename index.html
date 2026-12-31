@@ -164,7 +164,7 @@ nav{min-height:66px}
 @media(min-width:721px){
   .grid[data-version="2"] .heading{min-height:32px}
   .grid[data-version="2"] .cell:nth-child(3) h2{font-size:clamp(18px,1.62vw,22px)}
-  .grid[data-version="2"] .cell:nth-child(2) h2, .grid[data-version="2"] .cell:nth-child(6) h2{font-size:clamp(18px,1.56vw,21.5px)}
+  .grid[data-version="2"] .cell:nth-child(6) h2{font-size:clamp(18px,1.56vw,21.5px)}
 }
 @media(max-width:720px){
   .edition{margin-left:9px;gap:2px;padding:0 6px;height:32px}
@@ -478,9 +478,9 @@ const originalTitles=['Health','Growth','Career','Social','Annual Goal','Breakth
 const templates={
   1:{name:'Original',titles:originalTitles,marks,annual:4},
   2:{name:'Refined',titles:[
-    'Contributions to the world','Relationships & Community','Emotional Health & Intimacy',
-    'Learning & Skills','Core Annual Goals','Career & Entrepreneurship',
-    'Financial Freedom','Physical Health & Habits','Adventure & Discovery'
+    'Contributions to the World','Relationships','Emotional Health & Intimacy',
+    'Learning','Core Annual Goals','Career & Entrepreneurship',
+    'Financial Freedom','Physical Health & Habits','New Experiences'
   ],marks:[marks[7],marks[3],marks[8],marks[1],marks[4],marks[2],
     'M3.4 11.5Q3 8.7 6 8.5L23 4Q25 3.6 25.5 6L26 10M5.4 9.8H27Q29 9.8 29 12V25Q29 27 26 27H6Q3 27 3 24V11.7Q3 9.8 5.4 9.8ZM29 15H22A3.6 3.6 0 0 0 22 22.2H29M22 18.5H23',
     marks[0],marks[5]],annual:4}
